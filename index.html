@@ -496,8 +496,9 @@ li.trophy.open .cta{background:var(--sun);color:#5B4300}
 .feat2 span{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800;color:var(--muted)}
 .feat2 svg.i{width:16px;height:16px;color:var(--teal)}
 
-@media (max-width:860px){
+@media (max-width:1180px){
   .tabs2 button span.tl2{display:none}
+  .tabs2 button{padding:8px 11px}
 }
 @media (max-width:760px){
   .tabs2,.brand small{display:none}
@@ -1031,14 +1032,14 @@ function sfx(k){
 
 /* ================= الهيكل ================= */
 let current = 'learn', resetAsk = false;
-const NAV = [['learn','home','الدروس'],['badges','shield','الأوسمة'],['certs','award','الشهادات'],['profile','user','ملفّي']];
+const NAV = [['learn','home','الدروس'],['sheets','paper','أوراق العمل'],['badges','shield','الأوسمة'],['certs','award','الشهادات'],['profile','user','ملفّي']];
 function shell(active){
   current = active;
   $('#app').classList.toggle('focus', !active);
   if (!active) return;
   const sndLbl = S.sound ? 'إيقاف الصوت' : 'تشغيل الصوت';
   $('#top').innerHTML = `<div class="in">${logo(false)}
-    <nav class="tabs2" aria-label="الأقسام">${NAV.map(([k,i,t]) => `<button data-nav="${k}" ${k===active ? 'aria-current="page"' : ''}>${ic(i)}<span class="tl2">${t}</span></button>`).join('')}</nav>
+    <nav class="tabs2" aria-label="الأقسام">${NAV.map(([k,i,t]) => `<button data-nav="${k}" title="${t}" ${k===active ? 'aria-current="page"' : ''}>${ic(i)}<span class="tl2">${t}</span></button>`).join('')}</nav>
     <span class="spacer"></span>
     <div class="chips2">
       <span class="c2 f" title="أيام متتالية">${ic('fire')}${liveStreak()}</span>
@@ -1051,7 +1052,7 @@ function shell(active){
   document.querySelectorAll('#top [data-home]').forEach(b => b.onclick = () => go('learn'));
   document.querySelectorAll('[data-snd]').forEach(b => b.onclick = () => { S.sound = !S.sound; save(); shell(current); });
 }
-function go(where){ stopAll(); if (!S.name) return welcome(); if (where==='badges') badgesView(); else if (where==='certs') certsView(); else if (where==='profile') welcome(); else learn(); }
+function go(where){ stopAll(); if (!S.name) return welcome(); if (where==='sheets') sheetsView(); else if (where==='badges') badgesView(); else if (where==='certs') certsView(); else if (where==='profile') welcome(); else learn(); }
 
 /* ================= الأوسمة ================= */
 function toast(b){
@@ -1177,6 +1178,21 @@ function certsView(){
       ${row('الشهادة النهائية', all ? 'مبارك! أنهيتِ الدروس كلها' : 'تُفتح بعد إنهاء الوحدات الثلاث', all, 'all', 'sun')}
     </div>`;
   page.querySelectorAll('[data-cert]').forEach(b => b.onclick = () => certificate(b.dataset.cert));
+}
+
+/* ================= أوراق العمل ================= */
+const SHEETS_URL = 'https://maysowais.github.io/saha-aldad/worksheets/';
+function sheetsView(){
+  shell('sheets'); window.scrollTo(0,0);
+  page.innerHTML = `<div class="ptitle"><h1>أوراق العمل</h1><p>ورقة عمل مطبوعة لكل درس، بأسئلة الألعاب نفسها. افتحيها لتطبعيها أو تحفظيها على جهازكِ.</p></div>
+    <a class="btn teal" href="${SHEETS_URL}all.pdf" target="_blank" rel="noopener">${ic('paper')} كل أوراق العمل في ملف واحد</a>
+    ${UNITS.map(u => `<section class="usec" data-u="${u.id}" style="margin-top:28px">
+      <div class="uh2"><span class="ub">${u.id}</span><div class="ut"><h2>${u.name}</h2><div class="um">${u.lessons.length} أوراق عمل</div></div></div>
+      <div class="clist">${u.lessons.map(l => `<div class="ccard">
+        ${medal({i: KIND_ICON[l.kind], c: UC[u.id]})}
+        <div class="ct"><b>${l.kind}: ${l.title}</b><small>ورقة عمل ${LESSONS.indexOf(l) + 1} · ${GAME[l.type].n}</small></div>
+        <a class="btn ghost sm" href="${SHEETS_URL}${l.id}.pdf" target="_blank" rel="noopener">فتح الورقة (PDF)</a>
+      </div>`).join('')}</div></section>`).join('')}`;
 }
 
 /* ================= نافذة بدء الدرس ================= */
